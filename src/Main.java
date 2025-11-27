@@ -1,3 +1,4 @@
+import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -7,9 +8,7 @@ import java.util.HashMap;
 public class Main {
     public static void main(String[] args) {
 
-
-        ChessGame game = new ChessGame(Board.startPosition);
-        new GameFrame(game);
+        GameFrame frame = new GameFrame(new ChessGame(Board.startPosition));
 
 
 

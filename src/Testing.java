@@ -11,7 +11,7 @@ public class Testing {
 
     }
     @Test
-    public void testFindBestMove(){ // Testing AI to find the obvious best move
+    public void testFindBestMove() throws InterruptedException { // Testing AI to find the obvious best move
         ChessGame game = new ChessGame();
         game.playMove(new Move("e2","e4"));
         game.playMove(new Move("e7","e5"));

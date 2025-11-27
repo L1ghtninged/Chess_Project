@@ -141,7 +141,7 @@ public class GamePanel extends JPanel implements MouseListener, KeyListener {
      * @param startIndex
      * @param endIndex
      */
-    public void movePiece(int startIndex, int endIndex) {
+    public void movePiece(int startIndex, int endIndex){
         Move move = new Move(startIndex, endIndex);
         Move m = isMoveLegal(move);
         if(m != null){
@@ -153,7 +153,12 @@ public class GamePanel extends JPanel implements MouseListener, KeyListener {
         }
         targetSquare = -1;
         if(game.aiPlaying && ! gameOver){
-            game.playMoveAI(4);
+            try{
+                game.playMoveAI(4);
+
+            }catch(InterruptedException e){
+                e.printStackTrace();
+            }
         }
 
         //Checks if the game is over

@@ -106,45 +106,33 @@ public class AI {
     }
 
     /**
-     * Uses the search function to evaluate all legal moves
+     * Uses the search function to evaluate all legal moves. For each of these moves a thread is created.
      * @param game - The game, which is being played
      * @param depth - Search function searches to this depth
      * @return Best move
      */
     public static Move findBestMove(ChessGame game, int depth) {
         Board board = game.board;
-        Move bestMove = null;
-        int bestEvaluation = Integer.MIN_VALUE;
-        int alpha = Integer.MIN_VALUE;
-        int beta = Integer.MAX_VALUE;
-
+        ArrayList<Thread> threadPool = new ArrayList<>();
+        SearchResult result = new SearchResult();
         ArrayList<Move> moves = MoveGenerator.generateLegalMoves(board.isWhiteToMove, board);
-        int numOfRepetitions;
         for (Move move : moves) {
-            Board tmp = new Board(board);
-            tmp.makeMove(move);
-            numOfRepetitions = 0;
-            for(Board b: game.boards){
-                if(b.equals(tmp)){
-                    numOfRepetitions++;
-                }
-            }
-            int evaluation = 0;
-
-            if(numOfRepetitions != 3){ // Repeating a position 3 times is a draw.
-                evaluation = -search(depth - 1, Integer.MIN_VALUE + 1, Integer.MAX_VALUE - 1, tmp);
-                if(move.getCastling() > 0){
-                    evaluation += 50;
-                }
-            }
-
-            if (evaluation > bestEvaluation) {
-                bestEvaluation = evaluation;
-                bestMove = move;
-            }
-            alpha = Math.max(alpha, evaluation);
+            MoveTask moveTask = new MoveTask(game, move, depth, result);
+            Thread t = new Thread(moveTask);
+            threadPool.add(t);
         }
-        return bestMove;
+        for (Thread t : threadPool) {
+            t.start();
+        }
+        for (Thread t : threadPool) {
+            try {
+                t.join();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return result.getBestMove();
     }
 
     /**

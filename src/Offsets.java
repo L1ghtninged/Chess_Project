@@ -147,7 +147,10 @@ public class Offsets {
         int p = piece & 0b111;
         int rank = Main.getRank(pieceIndex);
         int file = Main.getFile(pieceIndex);
-        if(!Piece.getColor(piece)){ // Flips the values for black
+        if(p == Piece.pawn){
+
+        }
+        else if(!Piece.getColor(piece)){ // Flips the values for black
             rank = 7 - rank;
         }
         return switch(p){

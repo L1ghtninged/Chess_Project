@@ -71,7 +71,7 @@ public class ChessGame {
      * AI finds the best move, and plays it.
      * @param depth - AI searches to this depth
      */
-    public void playMoveAI(int depth){
+    public void playMoveAI(int depth) throws InterruptedException {
 
         Move move = AI.findBestMove(this, depth);
         if(move != null){
