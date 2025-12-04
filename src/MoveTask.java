@@ -22,24 +22,35 @@ public class MoveTask implements Runnable {
         this.result = result;
     }
 
+
     @Override
     public void run() {
+
+        if (AI.abortSearch.get()) return;
+
         Board board = game.board;
         Board tmp = new Board(board);
         tmp.makeMove(move);
+
         int numOfRepetitions = 0;
-        for(Board b: game.boards){
-            if(b.equals(tmp)){
-                numOfRepetitions++;
-            }
+        for (Board b : game.boards) {
+            if (b.equals(tmp)) numOfRepetitions++;
         }
-        int evaluation = 0;
 
-        if(numOfRepetitions != 3){ // Repeating a position 3 times is a draw.
-            evaluation = -AI.search(depth - 1, Integer.MIN_VALUE + 1, Integer.MAX_VALUE - 1, tmp);
-
+        if (numOfRepetitions >= 3) {
+            result.update(move, 0);
+            return;
         }
-        result.add(move, evaluation);
 
+        int evaluation = -AI.search(
+                depth - 1,
+                AI.negativeInfinity + 1,
+                AI.positiveInfinity - 1,
+                tmp
+        );
+        if (AI.abortSearch.get()) return;
+
+        result.update(move, evaluation);
     }
+
 }

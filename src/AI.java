@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Main AI class
@@ -7,6 +8,7 @@ public class AI {
     public static final MoveOrdering ordering = new MoveOrdering();
     public static final int positiveInfinity = 100000;
     public static final int negativeInfinity = -positiveInfinity;
+    public static final AtomicBoolean abortSearch = new AtomicBoolean(false);
 
     /**
      *
@@ -76,6 +78,10 @@ public class AI {
      * @return returns alpha
      */
     public static int search(int depth, int alpha, int beta, Board board) {
+        if(abortSearch.get()){
+            return alpha;
+        }
+
         if (depth == 0) {
             return evaluate(board);
         }
@@ -85,6 +91,9 @@ public class AI {
 
 
         for (Move move : moves) {
+            if(abortSearch.get()){
+                return alpha;
+            }
             Board tmp = new Board(board);
             tmp.makeMove(move);
             int evaluation = -search(depth - 1, -beta, -alpha, tmp);
@@ -116,6 +125,7 @@ public class AI {
         ArrayList<Thread> threadPool = new ArrayList<>();
         SearchResult result = new SearchResult();
         ArrayList<Move> moves = MoveGenerator.generateLegalMoves(board.isWhiteToMove, board);
+        abortSearch.set(false);
         for (Move move : moves) {
             MoveTask moveTask = new MoveTask(game, move, depth, result);
             Thread t = new Thread(moveTask);
@@ -128,7 +138,7 @@ public class AI {
             try {
                 t.join();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+
             }
         }
 

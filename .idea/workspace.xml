@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ArtifactsWorkspaceSettings">
     <artifacts-to-build>
-      <artifact name="Chess_Project:jar" />
+      <artifact name="Chess_Project:jar2" />
     </artifacts-to-build>
   </component>
   <component name="AutoImportSettings">
@@ -10,18 +10,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="91ab5d04-ebc2-425e-a78a-3f43220d967d" name="Changes" comment="6th commit, debugging">
-      <change afterPath="$PROJECT_DIR$/src/MoveTask.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/SearchResult.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Chess_Project.jar" beforeDir="false" afterPath="$PROJECT_DIR$/Chess_Project.jar" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/out/artifacts/Chess_Project_jar/Chess_Project.jar" beforeDir="false" afterPath="$PROJECT_DIR$/out/artifacts/Chess_Project_jar/Chess_Project.jar" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/production/Chess_Project/Main.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/Chess_Project/Main.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/production/Chess_Project/Offsets.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/Chess_Project/Offsets.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/Chess_Project/AI.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/Chess_Project/AI.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/Chess_Project/ChessGame.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/Chess_Project/ChessGame.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/Chess_Project/GamePanel.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/Chess_Project/GamePanel.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/Chess_Project/Testing.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/Chess_Project/Testing.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/AI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/AI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ChessGame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/ChessGame.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/GamePanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/GamePanel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/Offsets.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/Offsets.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/Testing.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/Testing.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/MoveTask.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/MoveTask.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/SearchResult.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/SearchResult.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,28 +62,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_ADD_EXTERNAL_FILES": "true",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
-    "jdk.selected.JAVA_MODULE": "17",
-    "kotlin-language-version-configured": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Artifacts",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_ADD_EXTERNAL_FILES&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;jdk.selected.JAVA_MODULE&quot;: &quot;17&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Artifacts&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
-  <component name="RunManager" selected="Application.Main (1)">
+}</component>
+  <component name="RunManager" selected="JAR Application.Chess_Project.jar">
     <configuration name="Main (1)" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="Main" />
       <module name="Chess_Project" />
@@ -110,8 +108,13 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="Chess_Project.jar" type="JarApplication" temporary="true">
+      <option name="JAR_PATH" value="$PROJECT_DIR$/out/artifacts/Chess_Project_jar2/Chess_Project.jar" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JAR Application.Chess_Project.jar" />
         <item itemvalue="Application.Main (1)" />
         <item itemvalue="JUnit.Testing.testFindBestMove" />
         <item itemvalue="Application.Main" />
