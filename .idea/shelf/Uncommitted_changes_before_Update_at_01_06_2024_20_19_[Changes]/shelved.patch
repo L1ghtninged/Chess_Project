@@ -1,0 +1,272 @@
+Index: src/AI/GamePanel.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package AI;\r\n\r\nimport javax.swing.*;\r\nimport java.awt.*;\r\nimport java.awt.event.*;\r\n\r\npublic class GamePanel extends JPanel implements MouseListener, KeyListener {\r\n    ChessGame game;\r\n    SettingsPanel settingsPanel;\r\n    public static final int GAME_WIDTH = 600;\r\n    public static final int GAME_HEIGHT = 600;\r\n    public static final int SIZE = 75;\r\n    Image whitePawn;\r\n    Image whiteKnight;\r\n    Image whiteBishop;\r\n    Image whiteRook;\r\n    Image whiteQueen;\r\n    Image whiteKing;\r\n    Image blackPawn;\r\n    Image blackKnight;\r\n    Image blackBishop;\r\n    Image blackRook;\r\n    Image blackQueen;\r\n    Image blackKing;\r\n\r\n    int targetSquare = -1;\r\n\r\n    public GamePanel(ChessGame game, SettingsPanel settings) {\r\n        this.game = game;\r\n        this.settingsPanel = settings;\r\n        this.setFocusable(true);\r\n        this.addMouseListener(this);\r\n        this.addKeyListener(this);\r\n        this.setFocusTraversalKeysEnabled(false);\r\n        this.setBounds(0, SettingsPanel.PANEL_HEIGHT, GAME_WIDTH, GAME_HEIGHT);\r\n\r\n        // Load images\r\n        whitePawn = new ImageIcon(\"whitePawn.png\").getImage();\r\n        whiteKnight = new ImageIcon(\"whiteKnight.png\").getImage();\r\n        whiteBishop = new ImageIcon(\"whiteBishop.png\").getImage();\r\n        whiteRook = new ImageIcon(\"whiteRook.png\").getImage();\r\n        whiteKing = new ImageIcon(\"whiteKing.png\").getImage();\r\n        whiteQueen = new ImageIcon(\"whiteQueen.png\").getImage();\r\n        blackPawn = new ImageIcon(\"blackPawn.png\").getImage();\r\n        blackKnight = new ImageIcon(\"blackKnight.png\").getImage();\r\n        blackBishop = new ImageIcon(\"blackBishop.png\").getImage();\r\n        blackRook = new ImageIcon(\"blackRook.png\").getImage();\r\n        blackKing = new ImageIcon(\"blackKing.png\").getImage();\r\n        blackQueen = new ImageIcon(\"blackQueen.png\").getImage();\r\n    }\r\n\r\n    @Override\r\n    public void addNotify() {\r\n        super.addNotify();\r\n        requestFocusInWindow();\r\n    }\r\n\r\n    public void drawBoard(Graphics g) {\r\n        for (int y = 0; y < 8; y++) {\r\n            for (int x = 0; x < 8; x++) {\r\n                boolean isWhite = (x + y) % 2 == 0;\r\n                if (Main.getIndex(x, (7 - y)) == targetSquare) {\r\n                    new Square(x * SIZE, y * SIZE, g, isWhite, true);\r\n                } else {\r\n                    new Square(x * SIZE, y * SIZE, g, isWhite);\r\n                }\r\n            }\r\n        }\r\n    }\r\n\r\n    public void drawPieces(Graphics g) {\r\n        for (int y = 7; y >= 0; y--) {\r\n            for (int x = 0; x < 8; x++) {\r\n                int index = Main.getIndex(x, y);\r\n                switch (game.board.board[index]) {\r\n                    case Piece.rook | Piece.white -> g.drawImage(whiteRook, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.bishop | Piece.white -> g.drawImage(whiteBishop, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.knight | Piece.white -> g.drawImage(whiteKnight, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.king | Piece.white -> g.drawImage(whiteKing, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.queen | Piece.white -> g.drawImage(whiteQueen, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.pawn | Piece.white -> g.drawImage(whitePawn, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.rook | Piece.black -> g.drawImage(blackRook, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.bishop | Piece.black -> g.drawImage(blackBishop, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.knight | Piece.black -> g.drawImage(blackKnight, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.king | Piece.black -> g.drawImage(blackKing, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.queen | Piece.black -> g.drawImage(blackQueen, x * SIZE, (7 - y) * SIZE, null);\r\n                    case Piece.pawn | Piece.black -> g.drawImage(blackPawn, x * SIZE, (7 - y) * SIZE, null);\r\n                }\r\n            }\r\n        }\r\n    }\r\n\r\n    @Override\r\n    public void paintComponent(Graphics g) {\r\n        super.paintComponent(g);\r\n        drawBoard(g);\r\n        drawPieces(g);\r\n    }\r\n\r\n    public void movePiece(int startIndex, int endIndex) {\r\n        try {\r\n            game.playMove(new Move(startIndex, endIndex));\r\n        } catch (IllegalArgumentException e) {\r\n            try {\r\n                game.playMove(new Move(startIndex, endIndex, true));\r\n            } catch (IllegalArgumentException exception) {\r\n                // Handle exceptions if needed\r\n            }\r\n            if ((game.board.board[startIndex] & 0b00111) == Piece.king && (endIndex == startIndex + 2)) {\r\n                try {\r\n                    game.playMove(new Move(1));\r\n                } catch (IllegalArgumentException exception) {\r\n                    // Handle exceptions if needed\r\n                }\r\n            } else if ((game.board.board[startIndex] & 0b00111) == Piece.king && (endIndex == startIndex - 2)) {\r\n                try {\r\n                    game.playMove(new Move(2));\r\n                } catch (IllegalArgumentException exception) {\r\n                    // Handle exceptions if needed\r\n                }\r\n            } else if (Main.getRank(endIndex) == 7 && game.board.board[startIndex] == (Piece.pawn | Piece.white)) {\r\n                try {\r\n                    game.playMove(new Move(startIndex, endIndex, game.promotionSet[game.chosenPromotion] | Piece.white));\r\n                } catch (IllegalArgumentException exception) {\r\n                    // Handle exceptions if needed\r\n                }\r\n            } else if (Main.getRank(endIndex) == 0 && game.board.board[startIndex] == (Piece.pawn | Piece.black)) {\r\n                try {\r\n                    game.playMove(new Move(startIndex, endIndex, game.promotionSet[game.chosenPromotion] | Piece.black));\r\n                } catch (IllegalArgumentException exception) {\r\n                    // Handle exceptions if needed\r\n                }\r\n            }\r\n        }\r\n        targetSquare = -1;\r\n        repaint();\r\n        settingsPanel.updatePromotionImage();\r\n    }\r\n\r\n    public void selectedSquare(int x, int y) {\r\n        int color = game.board.isWhiteToMove ? Piece.white : Piece.black;\r\n        int piece = game.board.board[Main.getIndex(x, y)];\r\n        if (targetSquare == Main.getIndex(x, y)) {\r\n            targetSquare = -1;\r\n        } else if ((piece & color) == color) {\r\n            targetSquare = Main.getIndex(x, y);\r\n        } else if (targetSquare != -1) {\r\n            movePiece(targetSquare, Main.getIndex(x, y));\r\n        }\r\n        repaint();\r\n    }\r\n\r\n    @Override\r\n    public void mouseClicked(MouseEvent e) {\r\n    }\r\n\r\n    @Override\r\n    public void mousePressed(MouseEvent e) {\r\n    }\r\n\r\n    @Override\r\n    public void mouseReleased(MouseEvent e) {\r\n        if(e.getButton() == MouseEvent.BUTTON1){\r\n            int x = e.getX() / SIZE;\r\n            int y = e.getY() / SIZE;\r\n            y = 7 - y;\r\n            selectedSquare(x, y);\r\n        }\r\n\r\n    }\r\n\r\n    @Override\r\n    public void mouseEntered(MouseEvent e) {\r\n    }\r\n\r\n    @Override\r\n    public void mouseExited(MouseEvent e) {\r\n    }\r\n\r\n    @Override\r\n    public void keyTyped(KeyEvent e) {\r\n\r\n    }\r\n\r\n    @Override\r\n    public void keyPressed(KeyEvent e) {\r\n        if(e.getKeyCode() == 37){\r\n            if(game.boards.size()>1){\r\n                game.undoMove();\r\n                repaint();\r\n            }\r\n        }\r\n        if(e.getKeyCode() == 38){\r\n            if(game.chosenPromotion == 3){\r\n                game.chosenPromotion = 0;\r\n            }\r\n            else{\r\n                game.chosenPromotion++;\r\n            }\r\n        }\r\n        if(e.getKeyCode() == 39){\r\n            game.playMove(AI.findBestMove(game.board, 5));\r\n            repaint();\r\n        }\r\n        else if(e.getKeyCode() == 40){\r\n            if(game.chosenPromotion == 0){\r\n                game.chosenPromotion = 3;\r\n            }\r\n            else{\r\n                game.chosenPromotion--;\r\n            }\r\n        }\r\n        settingsPanel.updatePromotionImage();\r\n    }\r\n\r\n    @Override\r\n    public void keyReleased(KeyEvent e) {\r\n\r\n    }\r\n}\r\n
+===================================================================
+diff --git a/src/AI/GamePanel.java b/src/AI/GamePanel.java
+--- a/src/AI/GamePanel.java	
++++ b/src/AI/GamePanel.java	
+@@ -199,7 +199,7 @@
+             }
+         }
+         if(e.getKeyCode() == 39){
+-            game.playMove(AI.findBestMove(game.board, 5));
++            game.playMove(AI.findBestMove(game.board, 4));
+             repaint();
+         }
+         else if(e.getKeyCode() == 40){
+Index: src/AI/MoveOrdering.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package AI;\r\n\r\nimport java.util.ArrayList;\r\n\r\npublic class MoveOrdering {\r\n    public void sortMoves(ArrayList<Move> moves, Board board){\r\n        ArrayList<Move> captures = new ArrayList<>();\r\n        //ArrayList<Move> checks = new ArrayList<>();\r\n        ArrayList<Move> others = new ArrayList<>();\r\n\r\n        for(Move move : moves){\r\n            if(isCapture(move, board)){\r\n                captures.add(move);\r\n            }\r\n            else{\r\n                others.add(move);\r\n            }\r\n        }\r\n        captures.sort((move1, move2)-> getMVVLVA(move2, board) - getMVVLVA(move1, board));\r\n        moves.clear();\r\n        moves.addAll(captures);\r\n        //moves.addAll(checks);\r\n        moves.addAll(others);\r\n    }\r\n\r\n    public int getMVVLVA(Move move, Board board){\r\n        int victimValue = Offsets.getPieceValue(board.board[move.getPositionIndex()]);\r\n        int attackerValue = Offsets.getPieceValue(board.board[move.getPieceIndex()]);\r\n\r\n        return victimValue * 10 - attackerValue;\r\n    }\r\n    public boolean isCheck(Move move, Board board){\r\n        Board tmp = new Board(board);\r\n        tmp.playMove(move);\r\n        tmp.setUpBlackAttackMap();\r\n        tmp.setUpWhiteAttackMap();\r\n        return isKingAttacked(tmp, tmp.isWhiteToMove);\r\n    }\r\n    public boolean isKingAttacked(Board board, boolean color){\r\n        int index = findKing(board, color);\r\n        if(color){\r\n            return board.blackAttackMap[index].size() != 0;\r\n        }\r\n        return board.whiteAttackMap[index].size() != 0;\r\n\r\n    }\r\n    private boolean isCapture(Move move, Board board){\r\n        return board.board[move.getPositionIndex()] != 0;\r\n    }\r\n    public int findKing(Board board, boolean color){\r\n        for(int i = 0; i < board.board.length; i++){\r\n            if((board.board[i] & 0b111) == Piece.king && Piece.getColor(board.board[i] ) == color){\r\n                return board.board[i];\r\n            }\r\n        }\r\n        return -1;\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n}\r\n
+===================================================================
+diff --git a/src/AI/MoveOrdering.java b/src/AI/MoveOrdering.java
+--- a/src/AI/MoveOrdering.java	
++++ b/src/AI/MoveOrdering.java	
+@@ -5,21 +5,24 @@
+ public class MoveOrdering {
+     public void sortMoves(ArrayList<Move> moves, Board board){
+         ArrayList<Move> captures = new ArrayList<>();
+-        //ArrayList<Move> checks = new ArrayList<>();
++        ArrayList<Move> checks = new ArrayList<>();
+         ArrayList<Move> others = new ArrayList<>();
+ 
+         for(Move move : moves){
+             if(isCapture(move, board)){
+                 captures.add(move);
+             }
++            else if(isCheck(move, board)){
++                checks.add(move);
++            }
+             else{
+                 others.add(move);
+             }
+         }
+         captures.sort((move1, move2)-> getMVVLVA(move2, board) - getMVVLVA(move1, board));
+         moves.clear();
++        moves.addAll(checks);
+         moves.addAll(captures);
+-        //moves.addAll(checks);
+         moves.addAll(others);
+     }
+ 
+@@ -32,25 +35,22 @@
+     public boolean isCheck(Move move, Board board){
+         Board tmp = new Board(board);
+         tmp.playMove(move);
+-        tmp.setUpBlackAttackMap();
+-        tmp.setUpWhiteAttackMap();
++
+         return isKingAttacked(tmp, tmp.isWhiteToMove);
+     }
+     public boolean isKingAttacked(Board board, boolean color){
+         int index = findKing(board, color);
+-        if(color){
+-            return board.blackAttackMap[index].size() != 0;
+-        }
+-        return board.whiteAttackMap[index].size() != 0;
++        return MoveGenerator.isSquareAttacked(board, index, !color);
+ 
+     }
+     private boolean isCapture(Move move, Board board){
+         return board.board[move.getPositionIndex()] != 0;
+     }
++
+     public int findKing(Board board, boolean color){
+         for(int i = 0; i < board.board.length; i++){
+             if((board.board[i] & 0b111) == Piece.king && Piece.getColor(board.board[i] ) == color){
+-                return board.board[i];
++                return i;
+             }
+         }
+         return -1;
+Index: src/AI/Main.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package AI;\r\n\r\nimport java.sql.SQLOutput;\r\nimport java.util.ArrayList;\r\nimport java.util.HashMap;\r\n\r\npublic class Main {\r\n    public static void main(String[] args) {\r\n\r\n\r\n        ChessGame game = new ChessGame(Board.startPosition);\r\n\r\n\r\n        GameFrame frame = new GameFrame(game);\r\n        //int depth = 4;\r\n        //Move bestMove = AI.findBestMove(game.board, depth);\r\n        //System.out.println(\"Best move at depth \" + depth + \": \" + bestMove);\r\n\r\n\r\n    }\r\n\r\n    public static void playMove(Move move, Board board){\r\n        board.playMove(move);\r\n        System.out.println(board);\r\n    }\r\n    public static int moveGenerationTest(int depth, Board board) {\r\n        if (depth == 0) {\r\n\r\n            return 1;\r\n        }\r\n\r\n\r\n        int numPositions = 0;\r\n        ArrayList<Move> moves = MoveGenerator.generateLegalMoves(board.isWhiteToMove, board);\r\n        for (Move move : moves) {\r\n            Board tmp = new Board(board); // Copy the board\r\n            tmp.makeMove(move); // Apply the move on the copied board\r\n            numPositions += moveGenerationTest(depth - 1, tmp); // Recursively count positions\r\n        }\r\n\r\n        return numPositions;\r\n    }\r\n\r\n\r\n    public static int getRank(int square){\r\n        return square/8;\r\n    }\r\n    public static int getFile(int square){\r\n        return square - 8*Main.getRank(square);\r\n    }\r\n    public static int getIndex(int file, int rank){\r\n        if(rank < 0 || file < 0){\r\n            return -1;\r\n        }\r\n        if(rank > 7 || file > 7){\r\n            return -1;\r\n        }\r\n        return file+rank*8;\r\n    }\r\n    public static String getSquare(int index){\r\n        HashMap<Integer, Character> fileMap = new HashMap<>();\r\n        fileMap = new HashMap<>();\r\n        fileMap.put(0, 'a');\r\n        fileMap.put(1, 'b');\r\n        fileMap.put(2, 'c');\r\n        fileMap.put(3, 'd');\r\n        fileMap.put(4, 'e');\r\n        fileMap.put(5, 'f');\r\n        fileMap.put(6, 'g');\r\n        fileMap.put(7, 'h');\r\n\r\n        char c = fileMap.get(getFile(index));\r\n        int rank = getRank(index);\r\n        return c+\"\"+(rank+1);\r\n\r\n\r\n    }\r\n    public static int getIndex(String square){\r\n        HashMap<Character, Integer> fileMap = new HashMap<>();\r\n        fileMap = new HashMap<>();\r\n        fileMap.put('a', 0);\r\n        fileMap.put('b', 1);\r\n        fileMap.put('c', 2);\r\n        fileMap.put('d', 3);\r\n        fileMap.put('e', 4);\r\n        fileMap.put('f', 5);\r\n        fileMap.put('g', 6);\r\n        fileMap.put('h', 7);\r\n\r\n        int file = fileMap.get(square.charAt(0));\r\n        int rank = Integer.parseInt(String.valueOf(square.charAt(1)))-1;\r\n        return getIndex(file, rank);\r\n\r\n    }\r\n    public static int[] loadFromFEN(String fen){\r\n        int[] board = new int[64];\r\n        char[]pos = fen.toCharArray();\r\n        int file = 0;\r\n        int rank = 7;\r\n\r\n        for (char c : pos) {\r\n            switch (c) {\r\n                case '/':\r\n                    file = 0;\r\n                    rank--;\r\n                    break;\r\n                case 'k':\r\n                    board[file+rank*8] = Piece.black| Piece.king;\r\n                    file++;\r\n                    break;\r\n                case 'n':\r\n                    board[file+rank*8] = Piece.black| Piece.knight;\r\n                    file++;\r\n                    break;\r\n                case 'r':\r\n                    board[file+rank*8] = Piece.black| Piece.rook;\r\n                    file++;\r\n                    break;\r\n                case 'b':\r\n                    board[file+rank*8] = Piece.black| Piece.bishop;\r\n                    file++;\r\n                    break;\r\n                case 'q':\r\n                    board[file+rank*8] = Piece.black| Piece.queen;\r\n                    file++;\r\n                    break;\r\n                case 'p':\r\n                    board[file+rank*8] = Piece.black| Piece.pawn;\r\n                    file++;\r\n                    break;\r\n                case 'K':\r\n                    board[file+rank*8] = Piece.white| Piece.king;\r\n                    file++;\r\n                    break;\r\n                case 'N':\r\n                    board[file+rank*8] = Piece.white| Piece.knight;\r\n                    file++;\r\n                    break;\r\n                case 'R':\r\n                    board[file+rank*8] = Piece.white| Piece.rook;\r\n                    file++;\r\n                    break;\r\n                case 'B':\r\n                    board[file+rank*8] = Piece.white| Piece.bishop;\r\n                    file++;\r\n                    break;\r\n                case 'Q':\r\n                    board[file+rank*8] = Piece.white| Piece.queen;\r\n                    file++;\r\n                    break;\r\n                case 'P':\r\n                    board[file+rank*8] = Piece.white| Piece.pawn;\r\n                    file++;\r\n                    break;\r\n                case '1':\r\n                    file++;\r\n                    break;\r\n                case '2':\r\n                    file += 2;\r\n                    break;\r\n                case '3':\r\n                    file += 3;\r\n                    break;\r\n                case '4':\r\n                    file += 4;\r\n                    break;\r\n                case '5':\r\n                    file += 5;\r\n                    break;\r\n                case '6':\r\n                    file += 6;\r\n                    break;\r\n                case '7':\r\n                    file += 7;\r\n                    break;\r\n                default:\r\n            }\r\n        }\r\n        return board;\r\n    }\r\n\r\n}
+===================================================================
+diff --git a/src/AI/Main.java b/src/AI/Main.java
+--- a/src/AI/Main.java	
++++ b/src/AI/Main.java	
+@@ -8,7 +8,14 @@
+     public static void main(String[] args) {
+ 
+ 
+-        ChessGame game = new ChessGame(Board.startPosition);
++        ChessGame game = new ChessGame("8/8/8/8/4k3/8/5R2/4RK2");
++        //game.loadFromFen(Board.startPosition);
++        game.board.isWhiteToMove = false;
++        game.board.blackCastlingKing = false;
++        game.board.blackCastlingQueen= false;
++        game.board.whiteCastlingKing = false;
++        game.board.whiteCastlingQueen= false;
++
+ 
+ 
+         GameFrame frame = new GameFrame(game);
+Index: src/AI/AI.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package AI;\r\nimport java.util.ArrayList;\r\n\r\npublic class AI {\r\n    public static final MoveOrdering ordering = new MoveOrdering();\r\n    public static int positions = 0;\r\n    public static int evaluate(Board board) {\r\n        int perspective = board.isWhiteToMove ? 1 : -1;\r\n        int eval = countValue(board.board);\r\n        return eval * perspective;\r\n    }\r\n\r\n    public static int search(int depth, int alpha, int beta, Board board) {\r\n        if (depth == 0) {\r\n            positions++;\r\n            return evaluate(board);\r\n        }\r\n\r\n        ArrayList<Move> moves = MoveGenerator.generateLegalMoves(board.isWhiteToMove, board);\r\n        ordering.sortMoves(moves, board);\r\n        if (moves.size() == 0) {\r\n            boolean isWhiteToMove = board.isWhiteToMove;\r\n            boolean isInCheck = MoveGenerator.isSquareAttacked(board, MoveGenerator.findKingPosition(board.board, isWhiteToMove ? Piece.white : Piece.black), !isWhiteToMove);\r\n            if (isInCheck) {\r\n                return Integer.MIN_VALUE+1;\r\n            }\r\n            return 0;\r\n        }\r\n\r\n        for (Move move : moves) {\r\n            Board tmp = new Board(board);\r\n            tmp.makeMove(move);\r\n            int evaluation = -search(depth - 1, -beta, -alpha, tmp);\r\n\r\n            if (evaluation >= beta) {\r\n                return beta;\r\n            }\r\n            alpha = Math.max(alpha, evaluation);\r\n        }\r\n        return alpha;\r\n    }\r\n\r\n    public static Move findBestMove(Board board, int depth) {\r\n        Move bestMove = null;\r\n        int bestEvaluation = Integer.MIN_VALUE;\r\n        int alpha = Integer.MIN_VALUE;\r\n        int beta = Integer.MAX_VALUE;\r\n\r\n        ArrayList<Move> moves = MoveGenerator.generateLegalMoves(board.isWhiteToMove, board);\r\n\r\n        for (Move move : moves) {\r\n            Board tmp = new Board(board);\r\n            tmp.makeMove(move);\r\n            int evaluation = -search(depth - 1, Integer.MIN_VALUE + 1, Integer.MAX_VALUE - 1, tmp);\r\n\r\n            if (evaluation > bestEvaluation) {\r\n                bestEvaluation = evaluation;\r\n                bestMove = move;\r\n            }\r\n            alpha = Math.max(alpha, evaluation);\r\n        }\r\n        System.out.println(positions);\r\n        positions = 0;\r\n        return bestMove;\r\n    }\r\n\r\n    public static int countValue(int[] board) {\r\n        int count = 0;\r\n        for (int i = 0; i < board.length; i++) {\r\n            int piece = board[i];\r\n            int sign = Piece.getColor(piece) ? 1 : -1;\r\n            count += ((Offsets.getPieceValue(piece) + Offsets.getPositionValue(piece, i))) * sign;\r\n        }\r\n        return count;\r\n    }\r\n    public static int countMaterial(int[] board){\r\n        int material = 0;\r\n        for(int piece : board){\r\n            int sign = Piece.getColor(piece) ? 1 : -1;\r\n            material += Offsets.getPieceValue(piece) * sign;\r\n        }\r\n        return material;\r\n    }\r\n\r\n}\r\n
+===================================================================
+diff --git a/src/AI/AI.java b/src/AI/AI.java
+--- a/src/AI/AI.java	
++++ b/src/AI/AI.java	
+@@ -4,27 +4,61 @@
+ public class AI {
+     public static final MoveOrdering ordering = new MoveOrdering();
+     public static int positions = 0;
+-    public static int evaluate(Board board) {
+-        int perspective = board.isWhiteToMove ? 1 : -1;
+-        int eval = countValue(board.board);
+-        return eval * perspective;
++    private static final int MATE_SCORE = Integer.MAX_VALUE;
++
++    public static int evaluate(Board chessboard) {
++        int evaluation = 0;
++        int[] board = chessboard.board;
++        int myKingIndex = findKing(chessboard, chessboard.isWhiteToMove);
++        int opponentKingIndex = findKing(chessboard, !chessboard.isWhiteToMove);
++        int numOfPieces = 0;
++        int perspective = chessboard.isWhiteToMove ? 1 : -1;
++        // Piece-Square Table Evaluation
++        for (int i = 0; i < board.length; i++) {
++            int piece = board[i];
++            if (piece == 0) continue;
++            numOfPieces++;
++            int sign = Piece.getColor(piece) ? 1 : -1;
++            evaluation += sign * (Offsets.getPieceValue(piece) + Offsets.getPositionValue(piece, i));
++        }
++        double endgameWeight = calculateEndgameWeight(numOfPieces, 32);
++        // Add king evaluation for endgame
++        evaluation += forceKingEval(myKingIndex, opponentKingIndex, endgameWeight);
++
++        System.out.println("Evaluation: " + evaluation);
++        return evaluation * perspective;
++    }
++
++    private static int findKing(Board board, boolean color) {
++        for (int i = 0; i < board.board.length; i++) {
++            if ((board.board[i] & 0b111) == Piece.king && Piece.getColor(board.board[i]) == color) {
++                return i;
++            }
++        }
++        return -1;
+     }
+ 
+     public static int search(int depth, int alpha, int beta, Board board) {
+         if (depth == 0) {
+             positions++;
+-            return evaluate(board);
++            int eval = evaluate(board);
++            System.out.println("Evaluating position at depth 0: " + eval);
++            return eval;
+         }
+ 
+         ArrayList<Move> moves = MoveGenerator.generateLegalMoves(board.isWhiteToMove, board);
+         ordering.sortMoves(moves, board);
++
+         if (moves.size() == 0) {
+             boolean isWhiteToMove = board.isWhiteToMove;
+-            boolean isInCheck = MoveGenerator.isSquareAttacked(board, MoveGenerator.findKingPosition(board.board, isWhiteToMove ? Piece.white : Piece.black), !isWhiteToMove);
++            boolean isInCheck = MoveGenerator.isSquareAttacked(board, findKing(board, isWhiteToMove), !isWhiteToMove);
+             if (isInCheck) {
+-                return Integer.MIN_VALUE+1;
++                System.out.println("Checkmate detected");
++                return Integer.MIN_VALUE + depth;  // Adjust to reflect mate distance
++            } else {
++                System.out.println("Stalemate detected");
++                return 0;  // Stalemate
+             }
+-            return 0;
+         }
+ 
+         for (Move move : moves) {
+@@ -33,13 +67,44 @@
+             int evaluation = -search(depth - 1, -beta, -alpha, tmp);
+ 
+             if (evaluation >= beta) {
++                System.out.println("Beta cutoff: move=" + move + ", eval=" + evaluation);
+                 return beta;
+             }
+             alpha = Math.max(alpha, evaluation);
++            System.out.println("Alpha update: move=" + move + ", eval=" + evaluation + ", alpha=" + alpha);
+         }
+         return alpha;
+     }
+ 
++    public static int forceKingEval(int myKingIndex, int opponentKingIndex, double endgameWeight) {
++        int evaluation = 0;
++        int opponentKingRank = Main.getRank(opponentKingIndex);
++        int opponentKingFile = Main.getFile(opponentKingIndex);
++
++        int opponentDistanceFromCentreFile = Math.max(3 - opponentKingFile, opponentKingFile - 4);
++        int opponentDistanceFromCentreRank = Math.max(3 - opponentKingRank, opponentKingRank - 4);
++        int opponentDistanceFromCentre = opponentDistanceFromCentreFile + opponentDistanceFromCentreRank;
++        evaluation += opponentDistanceFromCentre;
++
++        int myKingRank = Main.getRank(myKingIndex);
++        int myKingFile = Main.getFile(myKingIndex);
++
++        int distanceBetweenKingsRank = Math.abs(myKingRank - opponentKingRank);
++        int distanceBetweenKingsFile = Math.abs(myKingFile - opponentKingFile);
++        int distanceBetweenKings = distanceBetweenKingsFile + distanceBetweenKingsRank;
++
++        evaluation += 14 - distanceBetweenKings;
++
++        System.out.println("King evaluation: " + evaluation + ", endgameWeight: " + endgameWeight);
++        return (int) (evaluation * endgameWeight);
++    }
++
++    public static double calculateEndgameWeight(int pieceCount, int totalPieceCount) {
++        // Threshold for transitioning from middlegame to endgame
++        int endgameThreshold = totalPieceCount / 2;
++        return Math.max(0, Math.min(1, 1.0 * (endgameThreshold - pieceCount) / endgameThreshold));
++    }
++
+     public static Move findBestMove(Board board, int depth) {
+         Move bestMove = null;
+         int bestEvaluation = Integer.MIN_VALUE;
+@@ -58,8 +123,9 @@
+                 bestMove = move;
+             }
+             alpha = Math.max(alpha, evaluation);
++            System.out.println("Move: " + move + ", evaluation: " + evaluation + ", bestEvaluation: " + bestEvaluation);
+         }
+-        System.out.println(positions);
++        System.out.println("Total positions evaluated: " + positions);
+         positions = 0;
+         return bestMove;
+     }
+@@ -67,19 +133,23 @@
+     public static int countValue(int[] board) {
+         int count = 0;
+         for (int i = 0; i < board.length; i++) {
+-            int piece = board[i];
+-            int sign = Piece.getColor(piece) ? 1 : -1;
+-            count += ((Offsets.getPieceValue(piece) + Offsets.getPositionValue(piece, i))) * sign;
++            if (board[i] != 0) {
++                int piece = board[i];
++                int sign = Piece.getColor(piece) ? 1 : -1;
++                count += ((Offsets.getPieceValue(piece) + Offsets.getPositionValue(piece, i))) * sign;
++            }
+         }
+         return count;
+     }
+-    public static int countMaterial(int[] board){
++
++    public static int countMaterial(int[] board) {
+         int material = 0;
+-        for(int piece : board){
+-            int sign = Piece.getColor(piece) ? 1 : -1;
+-            material += Offsets.getPieceValue(piece) * sign;
++        for (int piece : board) {
++            if (piece != 0) {
++                int sign = Piece.getColor(piece) ? 1 : -1;
++                material += Offsets.getPieceValue(piece) * sign;
++            }
+         }
+         return material;
+     }
+-
+ }
